@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Combos de Servicios</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#0b0e1a;
+  color:#fff;
+  display:flex;
+  justify-content:center;
+}
+.container{
+  width:100%;
+  max-width:760px;
+  padding:16px;
+  padding-bottom:100px;
+}
+.promos-link{
+  display:block;
+  background:#ff6b35;
+  color:#fff;
+  text-align:center;
+  padding:12px;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:bold;
+  font-size:16px;
+  margin-bottom:20px;
+  transition:transform 0.2s;
+}
+.promos-link:hover{
+  transform:scale(1.02);
+  background:#ff8e53;
+}
+h1{text-align:center;margin-bottom:10px}
+.info{
+  background:#151a33;
+  border-radius:12px;
+  padding:14px;
+  text-align:center;
+  font-size:14px;
+  margin-bottom:16px;
+}
+.info b{color:#00e0ff}
+.card{
+  background:#12162c;
+  border-radius:12px;
+  padding:16px;
+  margin-bottom:12px;
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+}
+.card-logo{
+  width:60px;
+  height:60px;
+  border-radius:8px;
+  object-fit:contain;
+  object-position:center;
+  background:#1a233f;
+  border:2px solid #2a344f;
+  flex-shrink:0;
+  padding:4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.card-logo[src=""],
+.card-logo:not([src]){
+  background:linear-gradient(135deg, #00ffb3, #00e0ff);
+  font-size:20px;
+  font-weight:bold;
+  color:#000;
+}
+.card-content{flex:1;}
+.card h3{margin:0 0 8px;font-size:16px;}
+.price{
+  display:flex;
+  justify-content:space-between;
+  margin:4px 0;
+  font-size:15px;
+}
+.price b{color:#00ffb3}
+select{
+  width:100%;
+  margin-top:8px;
+  padding:10px;
+  border-radius:8px;
+  border:none;
+  background:#1a233f;
+  color:#fff;
+  font-size:15px;
+}
+.total{
+  background:#0e1226;
+  border-radius:12px;
+  padding:14px;
+  margin-top:16px;
+}
+.total p{margin:6px 0}
+.final{font-size:18px;color:#00ffb3}
+.buttons{
+  display:flex;
+  gap:10px;
+  margin-top:14px;
+  flex-wrap:wrap;
+}
+button{
+  flex:1;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.flotante-carrito{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:linear-gradient(135deg, #00ffb3, #00e0ff);
+  border-radius:20px;
+  padding:20px;
+  box-shadow:0 16px 50px rgba(0,255,179,0.3);
+  width:340px;
+  max-width:90vw;
+  max-height:80vh;
+  display:none;
+  z-index:1000;
+  animation:slideInRight 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  border:2px solid rgba(255,255,255,0.2);
+}
+@keyframes slideInRight{
+  from{transform:translateX(100%); opacity:0;}
+  to{transform:translateX(0); opacity:1;}
+}
+@keyframes slideOutRight{
+  from{transform:translateX(0); opacity:1;}
+  to{transform:translateX(100%); opacity:0;}
+}
+.flotante-carrito.cerrando{
+  animation:slideOutRight 0.3s ease-out forwards;
+}
+.flotante-carrito-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+}
+.flotante-carrito h4{
+  margin:0;
+  color:#000;
+  font-size:18px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.btn-cerrar{
+  background:none;
+  border:none;
+  font-size:24px;
+  color:#666;
+  cursor:pointer;
+  padding:4px;
+  border-radius:50%;
+  width:36px;
+  height:36px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:background 0.2s;
+}
+.btn-cerrar:hover{
+  background:rgba(0,0,0,0.2);
+  color:#000;
+}
+.flotante-carrito .items{
+  background:#fff;
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:12px;
+  font-size:13px;
+  color:#333;
+  max-height:80px;
+  overflow-y:auto;
+  line-height:1.4;
+}
+.flotante-carrito .resumen{
+  display:flex;
+  justify-content:space-between;
+  font-size:15px;
+  margin:6px 0;
+  font-weight:500;
+}
+.flotante-carrito .descuento-tag{
+  background:#ff6b35;
+  color:#fff;
+  padding:4px 8px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+.flotante-carrito .progreso-descuento{
+  background:#f0f0f0;
+  border-radius:12px;
+  padding:8px;
+  margin:8px 0;
+  text-align:center;
+  font-size:14px;
+  font-weight:bold;
+}
+.progreso-descuento--10{ color:#00e0ff; background:linear-gradient(90deg, #00e0ff 10%, transparent 10%); }
+.progreso-descuento--15{ color:#ff6b35; background:linear-gradient(90deg, #ff6b35 15%, transparent 15%); }
+.progreso-descuento--30{ color:#00ff88; background:linear-gradient(90deg, #00ff88 30%, transparent 30%); }
+.flotante-carrito .final-flotante{
+  font-size:22px;
+  font-weight:bold;
+  color:#000;
+  margin:12px 0 8px;
+  text-align:center;
+  background:rgba(0,0,0,0.1);
+  padding:8px;
+  border-radius:12px;
+}
+.btn-flotante{
+  width:100%;
+  padding:14px;
+  background:#000;
+  color:#00ffb3 !important;
+  border:none;
+  border-radius:12px;
+  font-weight:bold;
+  font-size:16px;
+  cursor:pointer;
+  margin-top:8px;
+  transition:background 0.2s;
+}
+.btn-flotante:hover{
+  background:#333;
+}
+.pedir{background:#00ffb3;color:#000}
+.compartir{background:#2f46ff;color:#fff}
+@media (max-width:480px){
+  .flotante-carrito{right:10px;left:10px;width:auto;bottom:10px;}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<a href="https://promos26.netlify.app/" target="_blank" class="promos-link">🔥 Ver Promociones Disponibles</a>
+
+<h1>🛒 Armá tu combo de servicios</h1>
+
+<div class="info">
+  ➕ <b>Cuantos más servicios agregás, mayor es tu descuento</b><br><br>
+  2 servicios → <b>10% OFF</b><br>
+  3 o 4 servicios → <b>15% OFF</b><br>
+  5 o más servicios → <b>30% OFF</b>
+</div>
+
+<div id="lista"></div>
+
+<div class="total">
+  <p>Subtotal: <b id="subtotal">$0</b></p>
+  <p>Descuento aplicado: <b id="descuento">0%</b></p>
+  <p class="final">Total a pagar: <b id="total">$0</b></p>
+</div>
+
+<div class="buttons">
+  <button class="pedir" onclick="pedirCombo()">🛒 Pedir combo</button>
+  <button class="compartir" onclick="compartir()">📤 Compartir</button>
+</div>
+
+<div id="carritoFlotante" class="flotante-carrito">
+  <div class="flotante-carrito-header">
+    <h4>🛒 ¡Tu combo está listo!</h4>
+    <button class="btn-cerrar" onclick="cerrarCarrito()">✕</button>
+  </div>
+  <div class="items" id="itemsFlotante"></div>
+  <div class="resumen">
+    <span>Subtotal:</span> <b id="subFlotante">$0</b>
+  </div>
+  <div class="resumen">
+    <span>Descuento:</span> <span class="descuento-tag" id="descFlotante">0%</span>
+  </div>
+  <div id="progresoDescuento" class="progreso-descuento"></div>
+  <div class="final-flotante">Total: <b id="totalFlotante">$0</b></div>
+  <button class="btn-flotante" onclick="pedirCombo()">🚀 Pedir Ahora</button>
+</div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAqrqoxeooSvc5bbIs3BNDGqpS-3S0mvnw",
+  authDomain: "servicios-onli.firebaseapp.com",
+  projectId: "servicios-onli"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const lista = document.getElementById("lista");
+const subtotalEl = document.getElementById("subtotal");
+const descuentoEl = document.getElementById("descuento");
+const totalEl = document.getElementById("total");
+const carritoFlotante = document.getElementById("carritoFlotante");
+const itemsFlotante = document.getElementById("itemsFlotante");
+const subFlotante = document.getElementById("subFlotante");
+const descFlotante = document.getElementById("descFlotante");
+const totalFlotante = document.getElementById("totalFlotante");
+const progresoDescuento = document.getElementById("progresoDescuento");
+
+const reglas = [
+  {min:2, pct:10},
+  {min:3, pct:15},
+  {min:5, pct:30}
+];
+
+let servicios = [];
+let carritoItems = [];
+
+function detectarPrecios(data){
+  const precios = {1:0,2:0,3:0,6:0};
+  Object.entries(data).forEach(([key,val])=>{
+    const k = key.toLowerCase();
+    if(k.includes("1") && k.includes("mes")) precios[1] = Number(val);
+    if(k.includes("2") && k.includes("mes")) precios[2] = Number(val);
+    if(k.includes("3") && k.includes("mes")) precios[3] = Number(val);
+    if(k.includes("6") && k.includes("mes")) precios[6] = Number(val);
+  });
+  return precios;
+}
+
+async function cargarServicios(){
+  try {
+    const snap = await getDocs(collection(db,"mis servicios"));
+    servicios = [];
+    snap.forEach(doc=>{
+      const data = doc.data();
+      servicios.push({
+        nombre: doc.id,
+        logo: data.logo || '',
+        precios: detectarPrecios(data)
+      });
+    });
+    render();
+  } catch(e){
+    console.error(e);
+    lista.innerHTML = '<div style="text-align:center;padding:40px;color:#ff6b35">🔄 Cargando servicios...</div>';
+  }
+}
+
+function render(){
+  lista.innerHTML = "";
+  servicios.forEach((s,i)=>{
+    const card = document.createElement('div');
+    card.className = "card";
+    card.innerHTML = `
+      <img src="${s.logo}" class="card-logo" alt="${s.nombre}" 
+           onerror="this.src='';">
+      <div class="card-content">
+        <h3>${s.nombre}</h3>
+        <div class="price">1 mes <b>$${s.precios[1] || 0}</b></div>
+        <div class="price">2 meses <b>$${s.precios[2] || 0}</b></div>
+        <div class="price">3 meses <b>$${s.precios[3] || 0}</b></div>
+        <div class="price">6 meses <b>$${s.precios[6] || 0}</b></div>
+        <select data-i="${i}" onchange="calcular()">
+          <option value="">Seleccionar duración</option>
+          <option value="1">1 mes</option>
+          <option value="2">2 meses</option>
+          <option value="3">3 meses</option>
+          <option value="6">6 meses</option>
+        </select>
+      </div>`;
+    lista.appendChild(card);
+  });
+}
+
+window.cerrarCarrito = function(){
+  carritoFlotante.classList.add('cerrando');
+  setTimeout(() => {
+    carritoFlotante.style.display = 'none';
+    carritoFlotante.classList.remove('cerrando');
+  }, 300);
+}
+
+function calcularProgresoDescuento(cant){
+  if(cant >= 5) return {text:"🎉 ¡30% MÁXIMO!", class:"progreso-descuento--30"};
+  if(cant >= 3) return {text:"🔥 ¡15% OFF! +2 para 30%", class:"progreso-descuento--15"};
+  if(cant >= 2) return {text:"✅ ¡10% OFF! +1 para 15%", class:"progreso-descuento--10"};
+  return {text:"➕ Agrega 2 servicios para 10% OFF", class:""};
+}
+
+window.calcular = function(){
+  carritoItems = [];
+  let subtotal = 0, cant = 0;
+
+  document.querySelectorAll("select").forEach(sel=>{
+    if(sel.value){
+      const i = parseInt(sel.dataset.i);
+      const precio = servicios[i].precios[sel.value];
+      if(precio > 0){
+        cant++;
+        subtotal += precio;
+        carritoItems.push(`${servicios[i].nombre} (${sel.value}m)`);
+      }
+    }
+  });
+
+  let desc = 0;
+  reglas.forEach(r=>{ if(cant >= r.min) desc = r.pct; });
+
+  const total = Math.round(subtotal - subtotal * desc / 100);
+
+  // Actualizar totales principales
+  subtotalEl.textContent = "$" + subtotal.toLocaleString();
+  descuentoEl.textContent = desc + "%";
+  totalEl.textContent = "$" + total.toLocaleString();
+
+  // Carrito flotante: SIEMPRE aparece con 2+ servicios
+  if(cant >= 2){
+    itemsFlotante.innerHTML = carritoItems.slice(0,3).map(item => `• ${item}`).join('<br>') + 
+      (carritoItems.length > 3 ? `<br><small>+${carritoItems.length-3} más</small>` : '');
+    subFlotante.textContent = "$" + subtotal.toLocaleString();
+    descFlotante.textContent = desc + "%";
+    totalFlotante.textContent = "$" + total.toLocaleString();
+    
+    const progreso = calcularProgresoDescuento(cant);
+    progresoDescuento.textContent = progreso.text;
+    progresoDescuento.className = `progreso-descuento ${progreso.class}`;
+    
+    carritoFlotante.style.display = "block";
+  } else {
+    carritoFlotante.style.display = "none";
+  }
+}
+
+window.pedirCombo = function(){
+  let detalle = "";
+  document.querySelectorAll("select").forEach((sel,i)=>{
+    if(sel.value){
+      detalle += `• ${servicios[i].nombre} (${sel.value} meses)\n`;
+    }
+  });
+
+  if(!detalle) return alert("Seleccioná al menos un servicio");
+
+  const subtotal = subtotalEl.textContent;
+  const descuento = descuentoEl.textContent;
+  const total = totalEl.textContent;
+
+  const msg = encodeURIComponent(
+    "🛒 PEDIDO DE COMBO\n\n" +
+    detalle +
+    `\nSubtotal: ${subtotal}\n` +
+    `Descuento: ${descuento}\n` +
+    `Total a pagar: ${total}`
+  );
+
+  window.open("https://wa.me/5493774444247?text=" + msg, "_blank");
+}
+
+window.compartir = function(){
+  if (navigator.share) {
+    navigator.share({
+      title: "Combos de Servicios",
+      text: "Armá tu combo y pagá menos",
+      url: location.href
+    });
+  } else {
+    navigator.clipboard.writeText(location.href).then(() => {
+      alert("¡Link copiado al portapapeles!");
+    });
+  }
+}
+
+// Inicializar
+cargarServicios();
+</script>
+
+</body>
+</html>
